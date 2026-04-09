@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TechNova ⚡</title>
+    <meta name="description" content="TechNova — La tienda tech donde compras y vendes tecnología de calidad." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Rajdhani:wght@500;600;700&family=Orbitron:wght@700;900&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+    <!-- Google Identity Services -->
+    <script src="https://accounts.google.com/gsi/client" async></script>
+</head>
+
+<body>
+
+    <!-- Animación de escaneo láser al cargar -->
+    <div class="cyber-scanline"></div>
+
+    <!-- ═══ NAVBAR ═══════════════════════════════════════════════════════════ -->
+    <nav id="navbar" class="navbar">
+        <div class="nav-brand">⚡ TechNova</div>
+        <div class="nav-links">
+            <!-- Vista principal -->
+            <button class="nav-btn active" data-view="catalog">Catálogo</button>
+            <!-- Separador visual -->
+            <span class="nav-sep" aria-hidden="true"></span>
+            <!-- Categorías públicas (preparadas para ?categoria=...) -->
+            <button class="nav-btn nav-cat" data-category="novedades">Novedades 🔥</button>
+            <button class="nav-btn nav-cat" data-category="pc">PC &amp; Portátiles 💻</button>
+            <button class="nav-btn nav-cat" data-category="smartphones">Smartphones 📱</button>
+            <button class="nav-btn nav-cat" data-category="audio">Audio 🎧</button>
+            <button class="nav-btn nav-cat" data-category="ofertas">Ofertas 🏷️</button>
+            <!-- Separador visual -->
+            <span class="nav-sep" aria-hidden="true"></span>
+            <!-- Páginas estáticas -->
+            <button class="nav-btn" data-view="about-us">Sobre nosotros</button>
+            <!-- Zona privada (oculta para invitados) -->
+            <button id="btn-nav-sell" class="nav-btn hidden" data-view="sell">Vender</button>
+            <button id="btn-nav-my-products" class="nav-btn hidden" data-view="my-products">Mis Productos</button>
+            <button id="btn-nav-my-orders" class="nav-btn hidden" data-view="my-orders">Mis Compras</button>
+            <button id="btn-nav-my-sales" class="nav-btn hidden" data-view="my-sales">Mis Ventas</button>
+        </div>
+        <div class="nav-user">
+            <button id="btn-login-nav" class="btn-primary" onclick="openAuthModal()">Entrar / Registrarse</button>
+            <span id="nav-username" class="nav-username hidden"></span>
+            <button id="btn-logout" class="btn-ghost hidden">Salir</button>
+        </div>
+    </nav>
+
+    <!-- ═══ MAIN WRAPPER ══════════════════════════════════════════════════════ -->
+    <main id="app">
+
+
+
+        <!-- ── Catálogo ───────────────────────────────────────────────────────── -->
+        <section id="view-catalog" class="view active">
+            <div class="view-header">
+                <h2>🖥️ Catálogo Tech</h2>
+                <p class="view-subtitle">Todos los productos disponibles</p>
+            </div>
+
+            <!-- Carrito flotante -->
+            <div id="cart-bar" class="cart-bar hidden">
+                <span>🛒 <span id="cart-count">0</span> producto(s) en el carrito</span>
+                <div>
+                    <button class="btn-ghost" onclick="clearCart()">Vaciar</button>
+                    <button class="btn-primary" onclick="checkout()">Comprar ahora</button>
+                </div>
+            </div>
+
+            <!-- Barra de búsqueda y filtros -->
+            <div class="catalog-toolbar">
+                <div class="search-wrapper">
+                    <span class="search-icon">🔍</span>
+                    <input
+                        type="text"
+                        id="searchInput"
+                        class="search-input"
+                        placeholder="Buscar productos..."
+                        autocomplete="off"
+                    />
+                    <button class="search-clear hidden" id="searchClear" aria-label="Limpiar búsqueda">✕</button>
+                </div>
+                <select id="categoryFilter" class="category-select">
+                    <option value="">Todas las categorías</option>
+                    <option value="portátiles">💻 Portátiles</option>
+                    <option value="smartphones">📱 Smartphones</option>
+                    <option value="audio">🎧 Audio</option>
+                    <option value="gaming">🎮 Gaming</option>
+                    <option value="tablets">📟 Tablets</option>
+                    <option value="accesorios">🔌 Accesorios</option>
+                </select>
+            </div>
+
+            <div id="catalog-error" class="form-error hidden"></div>
+            <div id="catalog-grid" class="product-grid">
+                <div class="loading-spinner">Cargando productos...</div>
+            </div>
+        </section>
+
+        <!-- ── Vender ─────────────────────────────────────────────────────────── -->
+        <section id="view-sell" class="view hidden">
+            <div class="view-header">
+                <h2>📦 Publicar producto</h2>
+                <p class="view-subtitle">Añade un nuevo artículo al catálogo</p>
+            </div>
+            <div class="form-card">
+                <form id="form-sell" onsubmit="handleSell(event)">
+                    <div class="form-group">
+                        <label for="sell-nombre">Nombre del producto</label>
+                        <input id="sell-nombre" type="text" placeholder="Ej: Auriculares bluetooth" maxlength="100"
+                            required />
+                    </div>
+                    <div class="form-group">
+                        <label for="sell-descripcion">Descripción</label>
+                        <textarea id="sell-descripcion" rows="4"
+                            placeholder="Describe el producto: estado, características, etc." maxlength="1000"
+                            required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="sell-precio">Precio (€)</label>
+                        <input id="sell-precio" type="number" min="0.01" max="999999" step="0.01"
+                            placeholder="Ej: 29.99" required />
+                    </div>
+                    <div id="sell-error" class="form-error hidden"></div>
+                    <div id="sell-success" class="form-success hidden"></div>
+                    <button type="submit" class="btn-primary" id="btn-sell-submit">Publicar producto</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ── Mis Productos ──────────────────────────────────────────────────── -->
+        <section id="view-my-products" class="view hidden">
+            <div class="view-header">
+                <h2>📋 Mis Productos</h2>
+                <p class="view-subtitle">Los productos que has publicado</p>
+            </div>
+            <div id="my-products-error" class="form-error hidden"></div>
+            <div id="my-products-grid" class="product-grid">
+                <div class="loading-spinner">Cargando...</div>
+            </div>
+        </section>
+
+        <!-- ── Modal Editar Producto ──────────────────────────────────────────── -->
+        <div id="modal-edit" class="modal-overlay hidden" onclick="closeEditModal(event)">
+            <div class="modal-card">
+                <h3>✏️ Editar producto</h3>
+                <form id="form-edit" onsubmit="handleEdit(event)">
+                    <input type="hidden" id="edit-id" />
+                    <div class="form-group">
+                        <label for="edit-nombre">Nombre</label>
+                        <input id="edit-nombre" type="text" maxlength="100" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-descripcion">Descripción</label>
+                        <textarea id="edit-descripcion" rows="3" maxlength="1000" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-precio">Precio (€)</label>
+                        <input id="edit-precio" type="number" min="0.01" max="999999" step="0.01" required />
+                    </div>
+                    <div id="edit-error" class="form-error hidden"></div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn-ghost" onclick="closeEditModal()">Cancelar</button>
+                        <button type="submit" class="btn-primary">Guardar cambios</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ── Mis Compras ────────────────────────────────────────────────────── -->
+        <section id="view-my-orders" class="view hidden">
+            <div class="view-header">
+                <h2>🧾 Mis Compras</h2>
+                <p class="view-subtitle">Historial de tus pedidos</p>
+            </div>
+            <div id="my-orders-list" class="orders-list">
+                <div class="loading-spinner">Cargando...</div>
+            </div>
+        </section>
+
+        <!-- ── Mis Ventas ─────────────────────────────────────────────────────── -->
+        <section id="view-my-sales" class="view hidden">
+            <div class="view-header">
+                <h2>💰 Mis Ventas</h2>
+                <p class="view-subtitle">Compras que otros han hecho de tus productos</p>
+            </div>
+            <div id="my-sales-list" class="orders-list">
+                <div class="loading-spinner">Cargando...</div>
+            </div>
+        </section>
+
+        <!-- ══ Sobre Nosotros ═════════════════════════════════════════════════════ -->
+        <section id="view-about-us" class="view hidden">
+            <div class="about-grid">
+                <div class="about-text">
+                    <span class="about-eyebrow">⚡ Nuestra misión</span>
+                    <h2 class="about-title">Tech premium.<br>Precio justo.<br>Planeta cuidado.</h2>
+                    <p class="about-desc">En TechNova somos especialistas apasionados que dan una segunda vida a
+                        dispositivos reacondicionados de alta gama. Creemos que la mejor tecnología no debería costar el
+                        sueldo del mes, ni destruir el planeta en el proceso. Cada compra que haces aquí reduce la
+                        huella digital y acerca el futuro a quienes de verdad lo merecen.</p>
+                    <div class="about-values">
+                        <div class="about-value">
+                            <span class="about-value-icon">♻️</span>
+                            <div>
+                                <strong>Economía circular</strong>
+                                <p>Cada dispositivo reacondicionado evita hasta 70 kg de CO₂</p>
+                            </div>
+                        </div>
+                        <div class="about-value">
+                            <span class="about-value-icon">🔬</span>
+                            <div>
+                                <strong>Control de calidad</strong>
+                                <p>42 puntos de inspección técnica antes de llegar a ti</p>
+                            </div>
+                        </div>
+                        <div class="about-value">
+                            <span class="about-value-icon">🛡️</span>
+                            <div>
+                                <strong>Garantía real</strong>
+                                <p>12 meses de garantía en todos nuestros productos</p>
+                            </div>
+                        </div>
+                        <div class="about-value">
+                            <span class="about-value-icon">⚡</span>
+                            <div>
+                                <strong>Envio ultrarrápido</strong>
+                                <p>Entrega en 24-48h directamente a tu puerta</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="about-visual">
+                    <div class="about-stat-card">
+                        <div class="stat-number">+12.000</div>
+                        <div class="stat-label">Clientes satisfechos</div>
+                    </div>
+                    <div class="about-stat-card">
+                        <div class="stat-number">98%</div>
+                        <div class="stat-label">Valoración positiva</div>
+                    </div>
+                    <div class="about-stat-card accent">
+                        <div class="stat-number">−70 kg</div>
+                        <div class="stat-label">CO₂ por dispositivo</div>
+                    </div>
+                    <div class="about-stat-card">
+                        <div class="stat-number">24h</div>
+                        <div class="stat-label">Soporte técnico</div>
+                    </div>
+                    <div class="about-tech-badge">
+                        <span>💻</span> Device-grade A+
+                    </div>
+                    <div class="about-tech-badge">
+                        <span>🔋</span> Batería ≥85%
+                    </div>
+                    <div class="about-tech-badge">
+                        <span>📶</span> Full-unlock
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ═══ NEWSLETTER ═════════════════════════════════════════════════════════ -->
+    <section id="newsletter">
+        <div class="newsletter-inner">
+            <div class="newsletter-text">
+                <h2>¡Únete a la resistencia Tech!</h2>
+                <p>Recibe chollos exclusivos antes que nadie. Sin spam, solo tech de calidad.</p>
+            </div>
+            <form id="form-newsletter" class="newsletter-form" novalidate>
+                <input type="email" id="newsletter-email" placeholder="tu@email.com"
+                    pattern="[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$" maxlength="100" required autocomplete="email" />
+                <button type="submit" class="btn-newsletter">Suscribirse ⚡</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- ═══ FOOTER ═════════════════════════════════════════════════════════════ -->
+    <footer class="site-footer">
+        <div class="footer-grid">
+            <!-- Columna 1: Marca -->
+            <div class="footer-col">
+                <div class="footer-brand">⚡ TechNova</div>
+                <p class="footer-tagline">Tech premium para todos.<br>Reacondicionado con amor y ciencia.</p>
+                <p class="footer-tagline" style="margin-top:0.75rem; font-size:0.78rem;">ISO 9001 • RMA Express • Envío
+                    seguro</p>
+            </div>
+            <!-- Columna 2: Empresa -->
+            <div class="footer-col">
+                <h4 class="footer-heading">Empresa</h4>
+                <ul class="footer-links">
+                    <li><a href="#" onclick="showView('about-us'); setActiveNav('about-us'); return false;">Sobre
+                            nosotros</a></li>
+                    <li><a href="#">Contacto</a></li>
+                    <li><a href="#">Trabaja con nosotros</a></li>
+                    <li><a href="#">Blog Tech</a></li>
+                </ul>
+            </div>
+            <!-- Columna 3: Legal -->
+            <div class="footer-col">
+                <h4 class="footer-heading">Legal</h4>
+                <ul class="footer-links">
+                    <li><a href="#">Aviso Legal</a></li>
+                    <li><a href="#">Política de Privacidad</a></li>
+                    <li><a href="#">Política de Cookies</a></li>
+                    <li><a href="#">Términos y Condiciones</a></li>
+                </ul>
+            </div>
+            <!-- Columna 4: Redes -->
+            <div class="footer-col">
+                <h4 class="footer-heading">Síguenos</h4>
+                <div class="footer-social">
+                    <a href="#" class="social-link" aria-label="Twitter / X" title="Twitter / X">𝕏</a>
+                    <a href="#" class="social-link" aria-label="Instagram" title="Instagram">📸</a>
+                    <a href="#" class="social-link" aria-label="TikTok" title="TikTok">🎵</a>
+                    <a href="#" class="social-link" aria-label="GitHub" title="GitHub">⌨</a>
+                </div>
+                <p class="footer-tagline" style="margin-top:1rem;font-size:0.8rem;">📧 hola@technova.io</p>
+                <p class="footer-tagline" style="font-size:0.8rem;">📞 +34 900 123 456</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 TechNova &mdash; Todos los derechos reservados. Hecho con ⚡ y café ☕</p>
+        </div>
+    </footer>
+
+    <!-- ── Autenticación (Modal) ─────────────────────────────────────────── -->
+    <div id="modal-auth" class="modal-overlay hidden" onclick="closeAuthModal(event)">
+        <div class="modal-card auth-container" onclick="event.stopPropagation()">
+            <button class="btn-ghost" onclick="closeAuthModal()"
+                style="position: absolute; top: 1rem; right: 1rem; font-size: 1.2rem; padding: 0.2rem 0.5rem;">✕</button>
+            <div class="auth-hero">
+                <div class="auth-logo">⚡</div>
+                <h1>TechNova</h1>
+                <p class="auth-subtitle">Tu marketplace de tecnología de confianza</p>
+            </div>
+
+            <!-- Tabs -->
+            <div class="auth-tabs">
+                <button id="tab-login" class="auth-tab active" onclick="showAuthTab('login')">Iniciar
+                    sesión</button>
+                <button id="tab-register" class="auth-tab" onclick="showAuthTab('register')">Registrarse</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="form-login" class="auth-form" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="login-identifier">Usuario o Email</label>
+                    <input id="login-identifier" type="text" placeholder="Ej: juanito / juan@email.com" required
+                        autocomplete="username" />
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Contraseña</label>
+                    <input id="login-password" type="password" placeholder="Tu contraseña" required
+                        autocomplete="current-password" />
+                </div>
+                <div id="login-error" class="form-error hidden"></div>
+                <button type="submit" class="btn-primary" id="btn-login-submit">Entrar</button>
+
+                <!-- Separador y botón de Google -->
+                <div class="auth-divider"><span>o</span></div>
+                <div id="googleButtonDiv" class="google-btn-container"></div>
+            </form>
+
+            <!-- Register Form -->
+            <form id="form-register" class="auth-form hidden" onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label for="reg-username">Nombre de usuario</label>
+                    <input id="reg-username" type="text" placeholder="Ej: juanito99" maxlength="50" required
+                        pattern="[a-zA-Z0-9_]+" title="Solo letras, números y guiones bajos" autocomplete="username" />
+                </div>
+                <div class="form-group">
+                    <label for="reg-email">Email</label>
+                    <input id="reg-email" type="email" placeholder="juan@ejemplo.com" maxlength="100" required
+                        autocomplete="email" />
+                </div>
+                <div class="form-group">
+                    <label for="reg-password">Contraseña</label>
+                    <input id="reg-password" type="password" placeholder="Mínimo 6 caracteres" minlength="6" required
+                        autocomplete="new-password" />
+                </div>
+                <div class="form-group">
+                    <label for="reg-confirm">Confirmar contraseña</label>
+                    <input id="reg-confirm" type="password" placeholder="Repite la contraseña" required
+                        autocomplete="new-password" />
+                </div>
+                <div id="register-error" class="form-error hidden"></div>
+                <button type="submit" class="btn-primary" id="btn-register-submit">Crear cuenta</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast notifications container -->
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="false"></div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
