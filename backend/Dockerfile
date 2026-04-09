@@ -1,24 +1,28 @@
-# Imagen base ligera de Node 18
-FROM node:18-alpine
+# Use Node 20 LTS for better compatibility with better-sqlite3
+FROM node:20-alpine
 
-# better-sqlite3 necesita compilar código nativo → necesitamos python3 + build tools
+# better-sqlite3 needs to compile native code → install build tools
 RUN apk add --no-cache python3 make g++
 
-# Directorio de trabajo dentro del contenedor
+# Working directory
 WORKDIR /app
 
-# Copia dependencias primero (cache layer)
+# Copy dependencies first (for Docker layer caching)
 COPY package*.json ./
-RUN npm install
+RUN npm ci --only=production
 
-# Copia el resto del código
+# Copy application code
 COPY . .
 
-# Crea la carpeta donde vivirá la DB SQLite (el volumen se monta aquí)
+# Create data directory for SQLite database
 RUN mkdir -p /app/data
 
-# Puerto que escucha Express
+# Expose the port Express listens on
 EXPOSE 3000
 
-# Arranca la aplicación
+# Health check
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+    CMD node -e "require('http').get('http://localhost:3000/api/products', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"
+
+# Start the application
 CMD ["node", "app.js"]
